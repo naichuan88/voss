@@ -23,18 +23,34 @@ llm:
   base_url: https://api.deepseek.com
   temperature: 0.2
   timeout_seconds: 60
+tools:
+  confirm_policy: auto
+  allowed_roots: []
+  whitelist:
+  - web_search
+  - web_fetch
+search:
+  provider: serpapi
+  engine: google
+  hl: zh-cn
+  gl: cn
+  num: 10
+  timeout_seconds: 10
+  cache_ttl_seconds: 300
 ```
 
 Set the API key as an environment variable:
 
 ```powershell
 $env:VOSS_LLM_API_KEY="<your DeepSeek API key>"
+$env:VOSS_SEARCH_API_KEY="<your SerpAPI key>"
 ```
 
 Persist it for future Windows terminals:
 
 ```powershell
 [Environment]::SetEnvironmentVariable("VOSS_LLM_API_KEY", "<your DeepSeek API key>", "User")
+[Environment]::SetEnvironmentVariable("VOSS_SEARCH_API_KEY", "<your SerpAPI key>", "User")
 ```
 
 ## Validate Configuration
@@ -61,4 +77,3 @@ from voss.core.llm.react_adapter import VossReActAdapter
 print(VossReActAdapter().generate("Reply with OK."))
 '@ | python -
 ```
-

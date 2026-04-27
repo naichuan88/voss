@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
+from urllib.parse import urlparse
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +76,30 @@ class ToolContext:
             bool: 是否允许访问
         """
         return asset in self.asset_scope
+
+    def _asset_host(self, asset: str) -> str:
+        value = asset.strip().lower().rstrip(".")
+        parsed = urlparse(value if "://" in value else f"//{value}")
+        host = parsed.hostname or value.split("/", 1)[0].split(":", 1)[0]
+        return host.rstrip(".")
+
+    def is_url_allowed(self, url: str) -> bool:
+        """
+        检查 URL host 是否落在授权资产或其子域内。
+        """
+        if not url or not self.asset_scope:
+            return False
+
+        parsed = urlparse(url)
+        host = (parsed.hostname or "").strip().lower().rstrip(".")
+        if not parsed.scheme or parsed.scheme.lower() not in {"http", "https"} or not host:
+            return False
+
+        for asset in self.asset_scope:
+            asset_host = self._asset_host(str(asset))
+            if host == asset_host or host.endswith(f".{asset_host}"):
+                return True
+        return False
     
     def is_path_allowed(self, path: str) -> bool:
         """
@@ -258,6 +283,11 @@ class ToolExecutionSystem:
         if path is not None and not tool_context.is_path_allowed(str(path)):
             logger.warning(f"路径 {path} 不在允许的根目录中，拒绝执行")
             return ToolValidationResult(False, "路径不在允许的根目录中")
+
+        url = params.get("url")
+        if url is not None and not tool_context.is_url_allowed(str(url)):
+            logger.warning(f"URL {url} 不在允许资产范围内，拒绝执行")
+            return ToolValidationResult(False, "URL 不在允许资产范围内")
 
         if tool_context.confirm_policy == "deny":
             return ToolValidationResult(False, "当前确认策略拒绝工具执行")

@@ -175,6 +175,14 @@ class TestIntegration:
         assert result.exit_code == 0
         assert calls == [("run_once", "hello")]
 
+    def test_cli_hader_session_includes_builtin_web_tools(self):
+        from voss.cli import _create_hader_session
+
+        session = _create_hader_session()
+        tool_names = {tool.name for tool in session.adapter.get_tools()}
+
+        assert {"web_search", "web_fetch"}.issubset(tool_names)
+
     def test_cli_root_enters_interactive_session(self, monkeypatch):
         """
         voss 无子命令时默认进入 hader 交互模式。

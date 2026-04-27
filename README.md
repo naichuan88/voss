@@ -117,7 +117,17 @@ hader:
 tools:
   confirm_policy: auto
   allowed_roots: []
-  whitelist: []
+  whitelist:
+  - web_search
+  - web_fetch
+search:
+  provider: serpapi
+  engine: google
+  hl: zh-cn
+  gl: cn
+  num: 10
+  timeout_seconds: 10
+  cache_ttl_seconds: 300
 extensions:
   enabled: []
   search_paths: []
@@ -127,6 +137,7 @@ extensions:
 
 ```powershell
 $env:VOSS_LLM_API_KEY="..."
+$env:VOSS_SEARCH_API_KEY="..."
 ```
 
 ### 5. 扩展管理

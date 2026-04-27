@@ -19,6 +19,7 @@ from voss.core.llm.react_adapter import VossReActAdapter
 from voss.core.models import AuthorizationDocument
 from voss.core.state_machine import VossStateMachine, VossState
 from voss.core.tool_system import tool_execution_system
+from voss.core.web_tools import get_builtin_web_tools
 from voss.extensions import discover_extensions
 from voss.utils.authorization import AuthorizationChecker
 
@@ -95,7 +96,7 @@ def _auth_table(document: AuthorizationDocument) -> Table:
 def _create_hader_session() -> HaderInteractiveSession:
     active_settings = get_settings()
     return HaderInteractiveSession(
-        adapter=VossReActAdapter(session_id="hader_cli"),
+        adapter=VossReActAdapter(session_id="hader_cli", tools=get_builtin_web_tools()),
         auth_checker=auth_checker,
         state_machine=state_machine,
         console=console,

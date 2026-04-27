@@ -9,6 +9,8 @@ description = "工珮 VOSS CLI for authorized pentest planning handoff"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+  "beautifulsoup4>=4.12.0",
+  "httpx>=0.27.0",
   "langchain>=0.3.0",
   "langchain-openai>=0.2.0",
   "pydantic>=2.7.0",

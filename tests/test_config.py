@@ -34,6 +34,9 @@ def test_default_settings_are_backward_compatible(monkeypatch, tmp_path):
     assert settings.llm.model == "gpt-4o"
     assert settings.llm.base_url is None
     assert settings.tools.whitelist == []
+    assert settings.search.provider == "serpapi"
+    assert settings.search.hl == "zh-cn"
+    assert settings.search.gl == "cn"
 
 
 def test_config_priority_and_env_list_parsing(tmp_path, monkeypatch):
@@ -78,6 +81,22 @@ def test_json_list_environment_parsing(monkeypatch, tmp_path):
     settings = load_settings(config_path="missing.yaml")
 
     assert settings.tools.whitelist == ["nmap", "whois"]
+
+
+def test_search_environment_parsing_and_secret_masking(monkeypatch, tmp_path):
+    isolate_config_files(monkeypatch, tmp_path)
+    monkeypatch.setenv("VOSS_SEARCH_API_KEY", "secret-search-key")
+    monkeypatch.setenv("VOSS_SEARCH_NUM", "7")
+    monkeypatch.setenv("VOSS_SEARCH_TIMEOUT_SECONDS", "15")
+    clear_settings_cache()
+
+    settings = load_settings(config_path="missing.yaml")
+    dumped = safe_dump_settings(settings)
+
+    assert settings.search.api_key == "secret-search-key"
+    assert settings.search.num == 7
+    assert settings.search.timeout_seconds == 15
+    assert dumped["search"]["api_key"] == "********"
 
 
 def test_safe_dump_masks_sensitive_fields(monkeypatch, tmp_path):

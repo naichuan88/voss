@@ -68,6 +68,21 @@ class ToolSettings(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
 
+class SearchSettings(BaseModel):
+    """Web search and fetch tool configuration."""
+
+    provider: str = "serpapi"
+    engine: str = "google"
+    hl: str = "zh-cn"
+    gl: str = "cn"
+    num: int = 10
+    timeout_seconds: int = 10
+    cache_ttl_seconds: int = 300
+    api_key: Optional[str] = None
+
+    model_config = ConfigDict(extra="ignore")
+
+
 class ExtensionSettings(BaseModel):
     """Extension discovery and enablement configuration."""
 
@@ -95,6 +110,7 @@ class VossSettings(BaseModel):
     hader: HaderSettings = Field(default_factory=HaderSettings)
     llm: LLMSettings = Field(default_factory=LLMSettings)
     tools: ToolSettings = Field(default_factory=ToolSettings)
+    search: SearchSettings = Field(default_factory=SearchSettings)
     extensions: ExtensionSettings = Field(default_factory=ExtensionSettings)
 
     model_config = ConfigDict(extra="ignore")
@@ -106,6 +122,7 @@ SECTION_MODELS: dict[str, type[BaseModel]] = {
     "hader": HaderSettings,
     "llm": LLMSettings,
     "tools": ToolSettings,
+    "search": SearchSettings,
     "extensions": ExtensionSettings,
 }
 
@@ -130,6 +147,15 @@ def example_config_dict() -> dict[str, Any]:
             "timeout_seconds": 60,
         },
         "tools": {"confirm_policy": "auto", "allowed_roots": [], "whitelist": []},
+        "search": {
+            "provider": "serpapi",
+            "engine": "google",
+            "hl": "zh-cn",
+            "gl": "cn",
+            "num": 10,
+            "timeout_seconds": 10,
+            "cache_ttl_seconds": 300,
+        },
         "extensions": {"enabled": [], "search_paths": []},
     }
 
@@ -351,6 +377,7 @@ __all__ = [
     "LLMSettings",
     "HaderSettings",
     "ToolSettings",
+    "SearchSettings",
     "StorageSettings",
     "ExtensionSettings",
     "AppSettings",

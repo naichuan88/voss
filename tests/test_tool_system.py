@@ -220,6 +220,33 @@ class TestToolSystem:
         assert tool_context.is_path_allowed("D:\\test2\\secret.txt") is False
         assert tool_context.is_path_allowed("F:\\other\\file.txt") is False
 
+    def test_url_allowed_for_authorized_domain_and_subdomains(self):
+        tool_context = tool_execution_system.create_tool_context(
+            session_id="url_session",
+            asset_scope={"example.com"},
+        )
+
+        assert tool_context.is_url_allowed("https://example.com/") is True
+        assert tool_context.is_url_allowed("https://www.example.com/a") is True
+        assert tool_context.is_url_allowed("https://deep.www.example.com/a") is True
+        assert tool_context.is_url_allowed("https://notexample.com/") is False
+        assert tool_context.is_url_allowed("ftp://example.com/") is False
+
+    def test_execute_tool_denies_url_outside_asset_scope(self):
+        tool_execution_system.create_tool_context(
+            session_id="url_execute",
+            asset_scope={"example.com"},
+        )
+        tool_execution_system.add_tool_to_whitelist("web_fetch")
+
+        result = tool_execution_system.execute_tool(
+            session_id="url_execute",
+            tool_name="web_fetch",
+            params={"url": "https://other.com/"},
+        )
+
+        assert result["error"] == "URL 不在允许资产范围内"
+
     def test_apply_config_sets_default_policy(self):
         tool_execution_system.apply_config(
             confirm_policy="deny",
