@@ -1,0 +1,23 @@
+# VOSS 配置规范与扩展管理 - 验证清单
+
+- [x] 配置读取优先级正确：内置默认值 < 项目配置 < 用户配置 < VOSS_CONFIG 指定文件 < 环境变量 < CLI 参数
+- [x] 配置文件格式正确：支持 app、storage、hader、llm、tools、extensions 等配置项
+- [x] `voss config show` 输出有效配置且不泄露密钥
+- [x] `voss config init` 不覆盖已有配置
+- [x] `voss extensions list` 在无扩展时稳定输出空列表
+- [x] `voss extensions enable NAME` 只修改用户配置文件
+- [x] `voss extensions disable NAME` 只修改用户配置文件
+- [x] hader 配置正确读取（max_history_messages、default_once、prompt_style）
+- [x] LLM 配置正确读取（provider、model、temperature、timeout_seconds）
+- [x] 存储配置正确读取（auth_dir、auth_file）
+- [x] 工具安全配置正确读取（confirm_policy、allowed_roots、whitelist）
+- [x] 未启用扩展不会加载
+- [x] 扩展工具调用仍通过 ToolExecutionSystem
+- [x] 无配置时 CLI、hader、授权存储行为与当前一致
+- [x] 环境变量优先级高于配置文件
+- [x] 现有测试通过
+- [x] `voss --help` 正常工作
+- [x] `voss hader --once --request "test"` 正常工作
+- [x] `voss status` 正常工作
+- [x] 文档内容完整准确
+- [x] 文档格式清晰易读

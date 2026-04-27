@@ -1,0 +1,24 @@
+version: 1
+app:
+  brand_name: 工珮 VOSS
+  language: zh-CN
+storage:
+  auth_dir: data
+  auth_file: authorizations.json
+hader:
+  max_history_messages: 20
+  default_once: false
+  prompt_style: rich
+llm:
+  provider: deepseek
+  model: deepseek-v4-pro
+  base_url: https://api.deepseek.com
+  temperature: 0.2
+  timeout_seconds: 60
+tools:
+  confirm_policy: auto
+  allowed_roots: []
+  whitelist: []
+extensions:
+  enabled: []
+  search_paths: []
